@@ -2,7 +2,6 @@ import os
 import time
 
 import musicbrainzngs
-import pylast
 import requests
 from bs4 import BeautifulSoup
 from sqlalchemy.orm import Session
@@ -188,11 +187,18 @@ def _discogs_enrich(title: str, artist: str, token: str) -> dict:
 
 # ── Last.fm ───────────────────────────────────────────────────────────────────
 
+# Desde dic. 2026 la API de Last.fm solo se puede leer con Pro: se pregunta a
+# lastfm_compat (mismo formato, oyentes de ListenBrainz), en LASTFM_API_URL.
+LASTFM_API_URL = os.environ.get("LASTFM_API_URL", "http://192.168.1.133:8770/2.0/")
+
+
 def _lastfm_enrich(title: str, artist: str, api_key: str) -> dict:
     try:
-        network = pylast.LastFMNetwork(api_key=api_key)
-        track = network.get_track(artist, title)
-        return {"lastfm_listeners": track.get_listener_count()}
+        r = requests.get(LASTFM_API_URL, timeout=60, params={
+            "method": "track.getinfo", "artist": artist, "track": title,
+            "api_key": api_key, "format": "json", "autocorrect": 1})
+        oyentes = (r.json().get("track") or {}).get("listeners")
+        return {"lastfm_listeners": int(oyentes)} if oyentes not in (None, "") else {}
     except Exception:
         return {}
 
