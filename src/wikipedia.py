@@ -2,6 +2,8 @@ import time
 
 import requests
 from bs4 import BeautifulSoup
+import os
+MB_WS = os.environ.get("MB_BASE_URL", "http://127.0.0.1:8800/ws/2")  # mb_proxy (~/gits/pollo/mb_proxy)
 
 _HEADERS = {"User-Agent": "mixxx_info/0.1 +viciosmusicales@gmail.com"}
 
@@ -71,7 +73,7 @@ def url_from_mb_id(mb_id: str, entity_type: str) -> str | None:
     """
     try:
         resp = requests.get(
-            f"https://musicbrainz.org/ws/2/{entity_type}/{mb_id}",
+            f"{MB_WS}/{entity_type}/{mb_id}",
             params={"inc": "url-rels", "fmt": "json"},
             headers=_HEADERS,
             timeout=15,

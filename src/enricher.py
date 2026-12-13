@@ -2,6 +2,8 @@ import os
 import time
 
 import musicbrainzngs
+musicbrainzngs.set_hostname(os.environ.get("MB_PROXY", "127.0.0.1:8800"), use_https=False)  # mb_proxy
+musicbrainzngs.set_rate_limit(False)  # el ritmo lo pone mb_proxy
 import requests
 from bs4 import BeautifulSoup
 from sqlalchemy.orm import Session
