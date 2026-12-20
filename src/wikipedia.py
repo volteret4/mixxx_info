@@ -76,7 +76,7 @@ def url_from_mb_id(mb_id: str, entity_type: str) -> str | None:
             f"{MB_WS}/{entity_type}/{mb_id}",
             params={"inc": "url-rels", "fmt": "json"},
             headers=_HEADERS,
-            timeout=15,
+            timeout=600,
         )
         resp.raise_for_status()
         time.sleep(1.0)  # MusicBrainz rate limit
