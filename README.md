@@ -1,18 +1,36 @@
 # mixxx_info
 
-## Instalación con Docker Compose
+Enciclopedia de tu carpeta de DJ: escanea tus canciones, las completa con datos de MusicBrainz, Discogs, Last.fm y Gemini (sello, créditos, samples) y las enseña en una web.
+
+**[Instalación](#instalación)** · **[Uso](#uso)** · [Documentación](https://volteret4.github.io/docs/proyectos/mixxx_info/)
+
+## Instalación
 
 ```bash
-cp .env.example .env
+git clone https://github.com/volteret4/mixxx_info.git && cd mixxx_info && cp .env.example .env
 ```
 
-Rellena `.env` (credenciales y carpetas de tu equipo) y arranca:
+En `.env`, pon en `MIX` la carpeta con tus canciones (obligatoria) y las claves que tengas, y arranca:
 
 ```bash
 docker compose up -d --build
 ```
 
+Se abre en <http://localhost:8755>.
+
 Los datos que genera (bases, cachés) se quedan en esta misma carpeta, fuera de git.
+
+## Uso
+
+Abre la web para explorar tu colección y crear playlists, que se guardan también como `.m3u` en `playlists/`. La API está en el puerto 8754.
+
+La colección se escanea sola cada noche. Para hacerlo ahora:
+
+```bash
+docker compose exec mixxx-info python main.py update
+```
+
+Otras órdenes de `main.py`: `scan` (leer la carpeta), `enrich` (completar con las API), `ai-enrich` (completar con Gemini) y `query --artist "Daft Punk"` (consulta rápida).
 
 ## Actualizaciones automáticas
 
